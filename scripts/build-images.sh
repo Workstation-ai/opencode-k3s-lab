@@ -32,7 +32,7 @@ for agent_dir in "${AGENTS_DIR}"/*/; do
   cat > "/tmp/agent-${agent}.Dockerfile" << EOF
 FROM opencode-agent-base:latest
 
-COPY ${agent}/AGENT.md /root/.config/opencode/agents/
+COPY AGENT.md /root/.config/opencode/agents/
 EOF
   
   sudo docker build -t "opencode-agent-${agent}:latest" -f "/tmp/agent-${agent}.Dockerfile" "${agent_dir}"

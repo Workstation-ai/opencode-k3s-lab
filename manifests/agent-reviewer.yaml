@@ -1,36 +1,32 @@
-# Reviewer Agent
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: agent-reviewer
-  labels:
-    app: opencode-agent
-    agent: reviewer
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: opencode-agent
-      agent: reviewer
+      app: agent-reviewer
   template:
     metadata:
       labels:
-        app: opencode-agent
-        agent: reviewer
+        app: agent-reviewer
     spec:
       containers:
-      - name: opencode
-        image: opencode-agent-reviewer:latest
+      - name: agent
+        image: localhost:5000/opencode-agent-reviewer:latest
         ports:
-        - containerPort: 4096
-          name: api
+        - containerPort: 8080
+        env:
+        - name: AGENT_NAME
+          value: "reviewer"
         resources:
           requests:
             memory: "512Mi"
-            cpu: "500m"
+            cpu: "250m"
           limits:
             memory: "1Gi"
-            cpu: "1000m"
+            cpu: "500m"
 ---
 apiVersion: v1
 kind: Service
@@ -38,48 +34,38 @@ metadata:
   name: agent-reviewer
 spec:
   selector:
-    app: opencode-agent
-    agent: reviewer
+    app: agent-reviewer
   ports:
-  - port: 4096
-    targetPort: 4096
-    name: api
-  type: ClusterIP
+  - port: 8080
+    targetPort: 8080
 ---
 apiVersion: v1
 kind: Pod
 metadata:
   name: agent-reviewer-ssh
   labels:
-    app: opencode-agent
-    agent: reviewer
+    app: agent-reviewer
 spec:
   containers:
   - name: ssh
-    image: opencode-agent-reviewer:latest
-    command: ["/bin/bash", "-c"]
-    args:
-    - |
-      apt-get update && apt-get install -y openssh-server && \
-      mkdir -p /run/sshd && \
-      echo "opencode:opencode" | chpasswd && \
-      sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config && \
-      /usr/sbin/sshd -D
+    image: linuxserver/openssh-server
     ports:
-    - containerPort: 22
-      name: ssh
-  restartPolicy: Always
+    - containerPort: 2222
+    env:
+    - name: USER_NAME
+      value: "reviewer"
+    - name: USER_PASSWORD
+      value: "reviewer123"
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: agent-reviewer-ssh
 spec:
-  selector:
-    app: opencode-agent
-    agent: reviewer
-  ports:
-  - port: 22
-    targetPort: 22
-    name: ssh
   type: NodePort
+  selector:
+    app: agent-reviewer
+  ports:
+  - port: 2222
+    targetPort: 2222
+    nodePort: 32223

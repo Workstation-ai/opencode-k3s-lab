@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: agent-researcher-ssh
+  labels:
+    app: agent-researcher
+spec:
+  containers:
+  - name: ssh
+    image: linuxserver/openssh-server
+    ports:
+    - containerPort: 2222
+    env:
+    - name: USER_NAME
+      value: "researcher"
+    - name: USER_PASSWORD
+      value: "researcher123"
+    - name: PASSWORD_ACCESS
+      value: "true"
+    - name: SUDO_ACCESS
+      value: "false"
